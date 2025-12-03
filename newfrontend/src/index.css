@@ -1,0 +1,299 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Ma'na Initiative Design System
+   Warm, elegant Islamic educational aesthetic
+   All colors in HSL format
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap');
+
+@layer base {
+  :root {
+    /* Core palette - warm earth tones */
+    --background: 40 33% 98%;
+    --foreground: 25 20% 15%;
+
+    --card: 40 30% 99%;
+    --card-foreground: 25 20% 15%;
+
+    --popover: 40 30% 99%;
+    --popover-foreground: 25 20% 15%;
+
+    /* Primary - warm brown */
+    --primary: 25 35% 28%;
+    --primary-foreground: 40 30% 98%;
+
+    /* Secondary - cream/beige */
+    --secondary: 38 40% 94%;
+    --secondary-foreground: 25 35% 25%;
+
+    /* Muted - soft warm gray */
+    --muted: 35 20% 92%;
+    --muted-foreground: 25 15% 45%;
+
+    /* Accent - gold/amber */
+    --accent: 38 80% 55%;
+    --accent-foreground: 25 35% 15%;
+
+    /* Destructive - warm red */
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 40 30% 98%;
+
+    /* UI elements */
+    --border: 35 25% 88%;
+    --input: 35 25% 88%;
+    --ring: 25 35% 28%;
+
+    --radius: 0.5rem;
+
+    /* Footer - dark brown */
+    --footer: 25 35% 18%;
+    --footer-foreground: 40 20% 90%;
+
+    /* Sale/promo colors */
+    --sale: 0 70% 50%;
+    --sale-foreground: 0 0% 100%;
+
+    /* Badge colors */
+    --badge-sale: 0 70% 50%;
+    --badge-limited: 25 80% 45%;
+    --badge-free: 145 60% 40%;
+
+    /* Sidebar defaults */
+    --sidebar-background: 40 33% 98%;
+    --sidebar-foreground: 25 20% 15%;
+    --sidebar-primary: 25 35% 28%;
+    --sidebar-primary-foreground: 40 30% 98%;
+    --sidebar-accent: 38 40% 94%;
+    --sidebar-accent-foreground: 25 35% 25%;
+    --sidebar-border: 35 25% 88%;
+    --sidebar-ring: 25 35% 28%;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(25 20% 15% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(25 20% 15% / 0.07), 0 2px 4px -2px hsl(25 20% 15% / 0.05);
+    --shadow-lg: 0 10px 15px -3px hsl(25 20% 15% / 0.08), 0 4px 6px -4px hsl(25 20% 15% / 0.05);
+    --shadow-xl: 0 20px 25px -5px hsl(25 20% 15% / 0.1), 0 8px 10px -6px hsl(25 20% 15% / 0.05);
+
+    /* Transitions */
+    --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .dark {
+    --background: 25 25% 8%;
+    --foreground: 40 20% 95%;
+
+    --card: 25 25% 10%;
+    --card-foreground: 40 20% 95%;
+
+    --popover: 25 25% 10%;
+    --popover-foreground: 40 20% 95%;
+
+    --primary: 38 70% 60%;
+    --primary-foreground: 25 35% 10%;
+
+    --secondary: 25 20% 18%;
+    --secondary-foreground: 40 20% 90%;
+
+    --muted: 25 20% 18%;
+    --muted-foreground: 35 15% 60%;
+
+    --accent: 38 70% 50%;
+    --accent-foreground: 25 35% 10%;
+
+    --destructive: 0 60% 45%;
+    --destructive-foreground: 40 30% 98%;
+
+    --border: 25 20% 22%;
+    --input: 25 20% 22%;
+    --ring: 38 70% 60%;
+
+    --footer: 25 30% 12%;
+    --footer-foreground: 40 20% 90%;
+
+    --sidebar-background: 25 25% 8%;
+    --sidebar-foreground: 40 20% 95%;
+    --sidebar-primary: 38 70% 60%;
+    --sidebar-primary-foreground: 25 35% 10%;
+    --sidebar-accent: 25 20% 18%;
+    --sidebar-accent-foreground: 40 20% 90%;
+    --sidebar-border: 25 20% 22%;
+    --sidebar-ring: 38 70% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Playfair Display', serif;
+  }
+
+  .font-arabic {
+    font-family: 'Amiri', serif;
+  }
+
+  .font-display {
+    font-family: 'Playfair Display', serif;
+  }
+
+  .font-body {
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+@layer components {
+  /* Hero section styles */
+  .hero-overlay {
+    background: linear-gradient(
+      135deg,
+      hsl(25 35% 18% / 0.85) 0%,
+      hsl(25 35% 18% / 0.6) 50%,
+      hsl(25 35% 18% / 0.4) 100%
+    );
+  }
+
+  /* Card hover effects */
+  .card-hover {
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+  }
+  
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Button variants */
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90;
+    transition: all var(--transition-base);
+  }
+
+  .btn-secondary {
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80;
+    transition: all var(--transition-base);
+  }
+
+  .btn-outline {
+    @apply border border-primary text-primary hover:bg-primary hover:text-primary-foreground;
+    transition: all var(--transition-base);
+  }
+
+  /* Navigation link styles */
+  .nav-link {
+    @apply text-foreground/80 hover:text-foreground font-medium tracking-wide;
+    transition: color var(--transition-fast);
+  }
+
+  .nav-link-active {
+    @apply text-primary;
+  }
+
+  /* Price styling */
+  .price-original {
+    @apply text-muted-foreground line-through text-sm;
+  }
+
+  .price-sale {
+    @apply text-[hsl(var(--sale))] font-semibold;
+  }
+
+  /* Badge styles */
+  .badge-sale {
+    @apply bg-[hsl(var(--badge-sale))] text-[hsl(var(--sale-foreground))];
+  }
+
+  .badge-limited {
+    @apply bg-[hsl(var(--badge-limited))] text-[hsl(var(--sale-foreground))];
+  }
+
+  .badge-free {
+    @apply bg-[hsl(var(--badge-free))] text-[hsl(var(--sale-foreground))];
+  }
+
+  /* Footer styles */
+  .footer-bg {
+    @apply bg-[hsl(var(--footer))] text-[hsl(var(--footer-foreground))];
+  }
+
+  /* Smooth scroll */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Focus styles */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2;
+  }
+}
+
+@layer utilities {
+  /* Animation utilities */
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.5s ease-out forwards;
+  }
+
+  .animate-slide-down {
+    animation: slideDown 0.3s ease-out forwards;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Container utilities */
+  .container-narrow {
+    @apply max-w-4xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .container-wide {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Section spacing */
+  .section-spacing {
+    @apply py-16 md:py-24;
+  }
+}

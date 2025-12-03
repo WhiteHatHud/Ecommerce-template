@@ -1,13 +1,16 @@
-// Root layout
-// Phase 3: Clerk integration and global layout
+import { ClerkProvider } from '@clerk/nextjs'
+import './globals.css'
+
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: React.ReactNode
 }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
-    </html>
-  );
+    <ClerkProvider>
+      <html lang="en">
+        <body>{children}</body>
+      </html>
+    </ClerkProvider>
+  )
 }
