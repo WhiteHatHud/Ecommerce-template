@@ -1,12 +1,25 @@
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { Layout } from '@/components/layout/Layout';
 import { CourseGrid } from '@/components/course/CourseGrid';
 import { Button } from '@/components/ui/button';
-import { getFeaturedCourses } from '@/data/mockCourses';
+import { coursesApi } from '@/services/api';
+import { mapBackendCourse } from '@/utils/courseMapper';
 import heroBg from '@/assets/hero-bg.jpg';
 
 export default function Index() {
-  const featuredCourses = getFeaturedCourses();
+  // Fetch featured courses from API
+  const { data: coursesData } = useQuery({
+    queryKey: ['courses', 'featured'],
+    queryFn: async () => {
+      const response = await coursesApi.getAll();
+      return response.data;
+    },
+  });
+
+  // Map and filter for featured courses
+  const allCourses = coursesData?.map(mapBackendCourse) || [];
+  const featuredCourses = allCourses.filter(course => course.featured);
 
   return (
     <Layout>

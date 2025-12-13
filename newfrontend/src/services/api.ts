@@ -117,4 +117,15 @@ export const userApi = {
   getProfile: () => api.post('/api/user/profile'),
 };
 
+export const adminApi = {
+  // DELETE /api/admin/courses/{id}
+  deleteCourse: (courseId: string) => api.delete(`/api/admin/courses/${courseId}`),
+
+  // GET /api/admin/courses/{id}
+  getCourseById: (courseId: string) => api.get(`/api/admin/courses/${courseId}`),
+
+  // PATCH /api/admin/courses/{id}
+  updateCourse: (courseId: string, data: any) => api.patch(`/api/admin/courses/${courseId}`, data),
+};
+
 export default api;

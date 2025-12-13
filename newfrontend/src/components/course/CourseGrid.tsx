@@ -6,9 +6,11 @@ interface CourseGridProps {
   courses: Course[];
   columns?: 2 | 3 | 4;
   className?: string;
+  isAdmin?: boolean;
+  onDelete?: (courseId: string) => void;
 }
 
-export function CourseGrid({ courses, columns = 3, className }: CourseGridProps) {
+export function CourseGrid({ courses, columns = 3, className, isAdmin = false, onDelete }: CourseGridProps) {
   const gridCols = {
     2: 'md:grid-cols-2',
     3: 'md:grid-cols-2 lg:grid-cols-3',
@@ -26,7 +28,7 @@ export function CourseGrid({ courses, columns = 3, className }: CourseGridProps)
   return (
     <div className={cn('grid grid-cols-1 gap-6', gridCols[columns], className)}>
       {courses.map((course) => (
-        <CourseCard key={course.id} course={course} />
+        <CourseCard key={course.id} course={course} isAdmin={isAdmin} onDelete={onDelete} />
       ))}
     </div>
   );

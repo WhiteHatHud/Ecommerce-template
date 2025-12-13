@@ -13,10 +13,10 @@ from app.models.cart import CartItemCreate, CartItemUpdate, CartItemWithCourse, 
 router = APIRouter()
 
 
-@router.get("", response_model=CartResponse)
-async def get_cart(user_id: str = Depends(get_current_user_id)):
+@router.get("/items", response_model=CartResponse)
+async def get_cart_items(user_id: str = Depends(get_current_user_id)):
     """
-    Get current user's shopping cart.
+    Get current user's shopping cart items.
 
     Returns:
         CartResponse: Cart with items and totals
@@ -94,21 +94,30 @@ async def add_to_cart(
     existing_result = db.table("cart_items").select("*").eq("user_id", user_id).eq("course_id", str(item.course_id)).execute()
 
     if existing_result.data:
-        raise HTTPException(status_code=409, detail="Course already in cart")
+        # Item already exists, update quantity instead
+        existing_item = existing_result.data[0]
+        new_quantity = existing_item["quantity"] + item.quantity
 
-    # Add to cart
-    cart_item_data = {
-        "user_id": user_id,
-        "course_id": str(item.course_id),
-        "quantity": item.quantity
-    }
+        update_result = db.table("cart_items").update({"quantity": new_quantity}).eq("id", existing_item["id"]).execute()
 
-    result = db.table("cart_items").insert(cart_item_data).execute()
+        if not update_result.data:
+            raise HTTPException(status_code=500, detail="Failed to update cart item")
 
-    if not result.data:
-        raise HTTPException(status_code=500, detail="Failed to add to cart")
+        cart_item = update_result.data[0]
+    else:
+        # Add new item to cart
+        cart_item_data = {
+            "user_id": user_id,
+            "course_id": str(item.course_id),
+            "quantity": item.quantity
+        }
 
-    cart_item = result.data[0]
+        result = db.table("cart_items").insert(cart_item_data).execute()
+
+        if not result.data:
+            raise HTTPException(status_code=500, detail="Failed to add to cart")
+
+        cart_item = result.data[0]
 
     return CartItemWithCourse(
         id=cart_item["id"],
@@ -209,5 +218,21 @@ async def remove_from_cart(
 
     # Delete cart item
     db.table("cart_items").delete().eq("id", str(item_id)).execute()
+
+    return None
+
+
+@router.delete("", status_code=204)
+async def clear_cart(user_id: str = Depends(get_current_user_id)):
+    """
+    Clear all items from cart.
+
+    Args:
+        user_id: Current user ID
+    """
+    db = get_db()
+
+    # Delete all cart items for this user
+    db.table("cart_items").delete().eq("user_id", user_id).execute()
 
     return None

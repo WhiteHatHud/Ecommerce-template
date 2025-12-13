@@ -13,18 +13,37 @@ router = APIRouter()
 @router.get("/me", response_model=UserResponse)
 async def get_current_user_profile(current_user: dict = Depends(get_current_user)):
     """
-    Get current user's profile.
+    Get current user's profile from database.
 
     Returns:
-        UserResponse: Current user's profile data
+        UserResponse: Current user's profile data including role
     """
-    return UserResponse(
-        user_id=current_user["user_id"],
-        email=current_user.get("email"),
-        first_name=current_user.get("metadata", {}).get("first_name"),
-        last_name=current_user.get("metadata", {}).get("last_name"),
-        role=current_user.get("metadata", {}).get("role")
-    )
+    from app.core.db import get_db
+
+    db = get_db()
+    user_id = current_user["user_id"]
+
+    # Get user from database
+    result = db.table("users").select("*").eq("user_id", user_id).execute()
+
+    if result.data:
+        user_data = result.data[0]
+        return UserResponse(
+            user_id=user_data["user_id"],
+            email=user_data.get("email") or current_user.get("email"),
+            first_name=user_data.get("first_name"),
+            last_name=user_data.get("last_name"),
+            role=user_data.get("role", "user")
+        )
+    else:
+        # User not in database yet, return basic info
+        return UserResponse(
+            user_id=user_id,
+            email=current_user.get("email"),
+            first_name=None,
+            last_name=None,
+            role="user"
+        )
 
 
 @router.patch("/me", response_model=UserResponse)

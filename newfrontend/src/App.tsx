@@ -16,9 +16,14 @@ import Contact from "./pages/Contact";
 import Donate from "./pages/Donate";
 import NewbornServices from "./pages/NewbornServices";
 import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import CheckoutSuccess from "./pages/CheckoutSuccess";
+import CheckoutCancel from "./pages/CheckoutCancel";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
 import AuthTest from "./pages/AuthTest";
+import Admin from "./pages/Admin";
+import EditCourse from "./pages/EditCourse";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -55,9 +60,14 @@ const App = () => {
             <Route path="/donate" element={<Donate />} />
             <Route path="/newborn-services" element={<NewbornServices />} />
             <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/checkout/success" element={<CheckoutSuccess />} />
+            <Route path="/checkout/cancel" element={<CheckoutCancel />} />
             <Route path="/sign-in" element={<SignIn />} />
             <Route path="/sign-up" element={<SignUp />} />
             <Route path="/auth-test" element={<AuthTest />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/admin/edit/:id" element={<EditCourse />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

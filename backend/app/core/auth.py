@@ -136,6 +136,7 @@ async def require_admin(
 ) -> dict:
     """
     Dependency to require admin role.
+    Checks user role from Supabase database.
 
     Args:
         credentials: HTTP Bearer token from request header
@@ -146,14 +147,20 @@ async def require_admin(
     Raises:
         HTTPException: If user is not admin
     """
-    user = await get_current_user(credentials)
+    from .db import get_db  # Import here to avoid circular dependency
 
-    # Check if user has admin role in public_metadata
-    role = user.get("metadata", {}).get("role")
-    if role != "admin":
+    user = await get_current_user(credentials)
+    user_id = user["user_id"]
+
+    # Check user role in Supabase database
+    db = get_db()
+    result = db.table("users").select("role").eq("user_id", user_id).execute()
+
+    # If user not in database or not admin, deny access
+    if not result.data or result.data[0].get("role") != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Admin access required"
+            detail="Admin access required. Please contact administrator."
         )
 
     return user

@@ -1,16 +1,35 @@
-import { Link } from 'react-router-dom';
-import { Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
+import { useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Minus, Plus, Trash2, ShoppingBag, Loader2 } from 'lucide-react';
+import { useAuth } from '@clerk/clerk-react';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { useCartStore } from '@/store/cartStore';
 import { formatCurrency } from '@/utils/formatters';
 
 export default function Cart() {
-  const { items, removeItem, updateQuantity, getTotal, clearCart } = useCartStore();
+  const navigate = useNavigate();
+  const { isSignedIn } = useAuth();
+  const {
+    items,
+    removeItemApi,
+    updateQuantityApi,
+    getTotal,
+    clearCartApi,
+    fetchCart,
+    loading
+  } = useCartStore();
   const total = getTotal();
 
+  // Fetch cart from backend when signed in
+  useEffect(() => {
+    if (isSignedIn) {
+      fetchCart();
+    }
+  }, [isSignedIn, fetchCart]);
+
   const handleCheckout = () => {
-    console.log('Checkout clicked - will be wired to Stripe');
+    navigate('/checkout');
   };
 
   if (items.length === 0) {
@@ -45,9 +64,9 @@ export default function Cart() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Cart items */}
             <div className="lg:col-span-2 space-y-4">
-              {items.map(({ course, quantity }) => (
+              {items.map(({ course, quantity, id }) => (
                 <div
-                  key={course.id}
+                  key={id || course.id}
                   className="bg-card border border-border rounded-lg p-4 flex gap-4"
                 >
                   {/* Image */}
@@ -79,7 +98,8 @@ export default function Cart() {
                         <button
                           type="button"
                           className="p-1.5 hover:bg-secondary transition-colors"
-                          onClick={() => updateQuantity(course.id, quantity - 1)}
+                          onClick={() => id && updateQuantityApi(id, quantity - 1)}
+                          disabled={loading || !id}
                         >
                           <Minus className="h-4 w-4" />
                         </button>
@@ -89,7 +109,8 @@ export default function Cart() {
                         <button
                           type="button"
                           className="p-1.5 hover:bg-secondary transition-colors"
-                          onClick={() => updateQuantity(course.id, quantity + 1)}
+                          onClick={() => id && updateQuantityApi(id, quantity + 1)}
+                          disabled={loading || !id}
                         >
                           <Plus className="h-4 w-4" />
                         </button>
@@ -97,7 +118,8 @@ export default function Cart() {
                       <button
                         type="button"
                         className="p-1.5 text-muted-foreground hover:text-destructive transition-colors"
-                        onClick={() => removeItem(course.id)}
+                        onClick={() => id && removeItemApi(id)}
+                        disabled={loading || !id}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -118,8 +140,9 @@ export default function Cart() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={clearCart}
+                  onClick={clearCartApi}
                   className="text-muted-foreground hover:text-destructive"
+                  disabled={loading}
                 >
                   <Trash2 className="h-4 w-4 mr-2" />
                   Clear Cart
@@ -158,8 +181,16 @@ export default function Cart() {
                   className="w-full"
                   size="lg"
                   onClick={handleCheckout}
+                  disabled={loading}
                 >
-                  Proceed to Checkout
+                  {loading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    'Proceed to Checkout'
+                  )}
                 </Button>
 
                 <p className="text-xs text-muted-foreground text-center mt-4">

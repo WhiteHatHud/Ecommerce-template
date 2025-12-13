@@ -43,7 +43,12 @@ export default function AuthTest() {
   const showToken = async () => {
     if (isSignedIn) {
       const token = await getToken();
-      setResult({ jwt_token: token?.substring(0, 50) + '...' });
+      setResult({
+        jwt_token: token,
+        token_preview: token?.substring(0, 50) + '...',
+        token_length: token?.length,
+        instructions: 'Copy the full jwt_token value above (not the preview)'
+      });
     }
   };
 

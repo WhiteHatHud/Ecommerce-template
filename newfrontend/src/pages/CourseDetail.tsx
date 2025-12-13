@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { Minus, Plus, ShoppingCart, CreditCard, CheckCircle } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { CourseCard } from '@/components/course/CourseCard';
-import { getCourseById, getRelatedCourses } from '@/data/mockCourses';
+import { coursesApi } from '@/services/api';
+import { mapBackendCourse } from '@/utils/courseMapper';
 import { formatCurrency } from '@/utils/formatters';
 import { useCartStore } from '@/store/cartStore';
 import { cn } from '@/lib/utils';
@@ -28,16 +30,61 @@ export default function CourseDetail() {
   const [quantity, setQuantity] = useState(1);
   const addItem = useCartStore((state) => state.addItem);
 
-  const course = getCourseById(id || '');
-  const relatedCourses = getRelatedCourses(id || '', 3);
+  // Fetch course by ID
+  const { data: courseData, isLoading, error } = useQuery({
+    queryKey: ['course', id],
+    queryFn: async () => {
+      if (!id) throw new Error('Course ID is required');
+      const response = await coursesApi.getById(id);
+      return response.data;
+    },
+    enabled: !!id,
+  });
 
-  if (!course) {
+  // Fetch all courses for related courses
+  const { data: allCoursesData } = useQuery({
+    queryKey: ['courses'],
+    queryFn: async () => {
+      const response = await coursesApi.getAll();
+      return response.data;
+    },
+  });
+
+  // Map backend data to frontend format
+  const course = courseData ? mapBackendCourse(courseData) : null;
+  const allCourses = allCoursesData?.map(mapBackendCourse) || [];
+
+  // Get related courses (same category, excluding current course)
+  const relatedCourses = course
+    ? allCourses
+        .filter(c => c.id !== course.id && c.category === course.category)
+        .slice(0, 3)
+    : [];
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <Layout>
+        <div className="container-wide section-spacing">
+          <div className="flex items-center justify-center min-h-[400px]">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+              <p className="text-muted-foreground">Loading course...</p>
+            </div>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
+  // Error or not found state
+  if (error || !course) {
     return (
       <Layout>
         <div className="container-wide section-spacing text-center">
           <h1 className="font-display text-3xl text-foreground mb-4">Course Not Found</h1>
           <p className="text-muted-foreground mb-8">
-            The course you're looking for doesn't exist.
+            {error ? (error as Error).message : "The course you're looking for doesn't exist."}
           </p>
           <Link to="/courses">
             <Button>Browse All Courses</Button>

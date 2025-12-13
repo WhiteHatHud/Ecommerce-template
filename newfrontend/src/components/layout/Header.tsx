@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Menu, X, Search, ShoppingCart, User } from 'lucide-react';
+import { Menu, X, Search, ShoppingCart, User, Plus } from 'lucide-react';
+import { useAuth, UserButton } from '@clerk/clerk-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCartStore } from '@/store/cartStore';
 import { useSearch } from '@/hooks/useSearch';
 import { cn } from '@/lib/utils';
+import api from '@/services/api';
 
 const leftNavItems = [
   { label: 'HOME', href: '/' },
@@ -21,12 +23,40 @@ const rightNavItems = [
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const { query, results, isOpen, handleSearch, toggleSearch, clearSearch } = useSearch();
   const navigate = useNavigate();
   const itemCount = useCartStore((state) => state.getItemCount());
-  
-  // Stubbed auth state - will be replaced with Clerk
-  const isSignedIn = false;
+  const { isSignedIn, user } = useAuth();
+
+  // Check if user is admin
+  useEffect(() => {
+    const checkAdminStatus = async () => {
+      if (!isSignedIn || !user) {
+        console.log('[Admin Check] User not signed in');
+        setIsAdmin(false);
+        return;
+      }
+
+      console.log('[Admin Check] Checking admin status for user:', user.id);
+
+      try {
+        const response = await api.get('/api/user/me');
+
+        console.log('[Admin Check] Response:', response.data);
+        console.log('[Admin Check] Is admin?', response.data?.role === 'admin');
+        setIsAdmin(response.data?.role === 'admin');
+      } catch (error) {
+        console.error('[Admin Check] Error checking admin status:', error);
+        setIsAdmin(false);
+      }
+    };
+
+    checkAdminStatus();
+  }, [isSignedIn, user]);
+
+  // Get user's first name for welcome message
+  const userName = user?.firstName || user?.username || 'there';
 
   const handleResultClick = (courseId: string) => {
     clearSearch();
@@ -76,7 +106,7 @@ export function Header() {
           </div>
 
           {/* Desktop right navigation */}
-          <div className="hidden md:flex md:items-center md:gap-8">
+          <div className="hidden md:flex md:items-center md:gap-6">
             {rightNavItems.map((item) => (
               <Link
                 key={item.href}
@@ -86,13 +116,37 @@ export function Header() {
                 {item.label}
               </Link>
             ))}
-            
-            {!isSignedIn && (
+
+            {/* Admin Add Course Button */}
+            {isSignedIn && isAdmin && (
+              <Link to="/admin">
+                <Button variant="outline" size="sm" className="tracking-widest gap-2">
+                  <Plus className="h-4 w-4" />
+                  ADD COURSE
+                </Button>
+              </Link>
+            )}
+
+            {/* Sign In / User Welcome */}
+            {!isSignedIn ? (
               <Link to="/sign-in">
                 <Button variant="outline" size="sm" className="tracking-widest">
                   SIGN IN
                 </Button>
               </Link>
+            ) : (
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-foreground/70">
+                  Welcome back, <span className="font-medium text-foreground">{userName}</span>
+                </span>
+                <UserButton
+                  appearance={{
+                    elements: {
+                      avatarBox: "h-8 w-8"
+                    }
+                  }}
+                />
+              </div>
             )}
           </div>
 
@@ -161,12 +215,8 @@ export function Header() {
               )}
             </Link>
 
-            {/* User */}
-            {isSignedIn ? (
-              <button className="p-2 text-foreground/70 hover:text-foreground focus-ring rounded-md">
-                <User className="h-5 w-5" />
-              </button>
-            ) : (
+            {/* Mobile User Icon */}
+            {!isSignedIn && (
               <Link
                 to="/sign-in"
                 className="p-2 text-foreground/70 hover:text-foreground focus-ring rounded-md md:hidden"
@@ -207,17 +257,34 @@ export function Header() {
               {item.label}
             </Link>
           ))}
-          {!isSignedIn && (
-            <>
-              <div className="border-t border-border my-2" />
-              <Link
-                to="/sign-in"
-                className="block px-3 py-2 text-sm font-medium tracking-widest text-primary hover:bg-secondary/50 rounded-md"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                SIGN IN
-              </Link>
-            </>
+          <div className="border-t border-border my-2" />
+
+          {/* Admin Link in Mobile */}
+          {isSignedIn && isAdmin && (
+            <Link
+              to="/admin"
+              className="block px-3 py-2 text-sm font-medium tracking-widest text-primary hover:bg-secondary/50 rounded-md"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              + ADD COURSE
+            </Link>
+          )}
+
+          {/* Auth Section */}
+          {!isSignedIn ? (
+            <Link
+              to="/sign-in"
+              className="block px-3 py-2 text-sm font-medium tracking-widest text-primary hover:bg-secondary/50 rounded-md"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              SIGN IN
+            </Link>
+          ) : (
+            <div className="px-3 py-2">
+              <p className="text-sm text-muted-foreground">
+                Welcome back, <span className="font-medium text-foreground">{userName}</span>
+              </p>
+            </div>
           )}
         </div>
       </div>
